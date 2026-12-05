@@ -73,10 +73,45 @@ Windows 宿主机
 
 ## 一键部署
 
+### 前置条件
+
+跑脚本之前，需要先满足这几条（**脚本不管装系统和宿主机配置**）：
+
+| # | 条件 | 说明 |
+|---|---|---|
+| 1 | **一台 Ubuntu 24.04** | 物理机 / 虚拟机 / 云服务器都行，能 ssh 登录即可 |
+| 2 | **root 或 sudo 权限** | 脚本用 `sudo bash` 运行 |
+| 3 | **能访问 apt 源** | Grafana 走清华镜像；官方密钥若下载失败可开代理 |
+| 4 | **虚拟机的端口转发**（VirtualBox） | 见下表，不加的话服务起来了但浏览器打不开 |
+
+**VirtualBox 端口转发（宿主机 → 虚拟机）：**
+
+| 名称 | 宿主机端口 | 虚拟机端口 | 用途 |
+|---|---|---|---|
+| ssh | 2222 | 22 | 远程登录 |
+| http | 8080 | 80 | Nginx 站点 |
+| prometheus | 9090 | 9090 | Prometheus 界面 |
+| grafana | 3000 | 3000 | Grafana 看板 |
+
+```powershell
+# 虚拟机运行时添加（临时，重启失效）
+& "$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe" controlvm "yunwei" natpf1 "http,tcp,,8080,,80"
+```
+
+```powershell
+# 虚拟机停机时添加（永久写入配置）
+& "$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe" modifyvm "yunwei" --natpf1 "http,tcp,,8080,,80"
+```
+
+### 执行
+
 ```bash
 # 在干净的 Ubuntu 24.04 上，以 root 执行
 sudo bash scripts/deploy.sh
 ```
+
+> **脚本的职责边界：** 它把「已装好 Ubuntu、能 ssh 进去」的机器，变成「跑着完整运维服务栈」的机器。
+> 装系统、配端口转发、设 SSH 密码这些属于宿主机和系统安装阶段，不在脚本范围内。
 
 **脚本做完了这些事（296 行）：**
 
